@@ -1,26 +1,36 @@
 {
-	"name": "content",
+	"name": "@timjroberts/content",
 	"description": "Provides file based content for https://www.timjroberts.com.",
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
-		"build": "contentlayer build"
+		"build": "node build.mjs",
+		"test": "node --test build.test.mjs"
 	},
 	"exports": {
 		".": {
 			"import": {
-				"default": "./.contentlayer/generated/index.mjs",
-				"types": "./.contentlayer/generated/index.d.ts"
+				"types": "./index.d.ts",
+				"default": "./.generated/index.mjs"
 			}
 		},
 		"./posts.json": {
 			"import": {
-				"default": "./.contentlayer/generated/posts.json"
+				"default": "./.generated/posts.json"
 			}
 		}
 	},
-	"dependencies": {},
 	"devDependencies": {
-		"contentlayer": "^0.3"
+		"@mdx-js/mdx": "^3.1.1",
+		"reading-time": "^1.5.0",
+		"yaml": "^2.9.0"
+	},
+	"nx": {
+		"name": "content",
+		"targets": {
+			"build": {
+				"outputs": ["{projectRoot}/.generated"]
+			}
+		}
 	}
 }

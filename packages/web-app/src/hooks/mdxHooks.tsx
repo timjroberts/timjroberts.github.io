@@ -5,9 +5,8 @@ export function useCompiledMdx(mdxCode: string): React.FC<{ components?: any }> 
 	return useMemo(() => {
 		if (!mdxCode?.length) return null;
 
-		const scope = { React, _jsx_runtime  };
-		const rawFn = new Function(...Object.keys(scope), mdxCode);
-		const { default: Component } = rawFn(...Object.values(scope));
+		// MDX function bodies receive the JSX runtime as their first argument.
+		const { default: Component } = new Function(mdxCode)(_jsx_runtime);
 
 		return Component;
 	}, [ mdxCode ]);

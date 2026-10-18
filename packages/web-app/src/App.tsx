@@ -14,7 +14,7 @@ const browserRouter = createBrowserRouter(
 		{ path: "/posts/:slug", index: true, element: <Post /> },
 		{ path: "/", index: true, element: <Home /> }
 	],
-	{ basename: import.meta["BASE_URL"] }
+	{ basename: import.meta.env.BASE_URL }
 );
 
 const App: React.FC = () => (

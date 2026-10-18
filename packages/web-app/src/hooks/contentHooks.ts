@@ -1,6 +1,6 @@
-import { Page, allPages } from "content";
-import posts from "content/posts.json";
-import type { Post } from "content";
+import { Page, allPages } from "@timjroberts/content";
+import posts from "@timjroberts/content/posts.json";
+import type { Post } from "@timjroberts/content";
 import { useEffect, useMemo, useState } from "react";
 
 export function usePage(slug: string): Page {
