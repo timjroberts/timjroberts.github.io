@@ -6,6 +6,7 @@ Use Node.js 24 (or Node.js 22 from 22.12 onward) and npm. With nvm, run `nvm use
 npm ci
 npm test --workspace @timjroberts/content
 npm run build
+npm test --workspace web-app
 npm start
 ```
 
@@ -16,6 +17,26 @@ npm start
 `packages/content/build.mjs` reads YAML frontmatter and compiles MDX with `@mdx-js/mdx`. It validates the required fields and writes typed content data to `packages/content/.generated`. The public types live in `packages/content/index.d.ts`; update them alongside the builder when changing the content schema.
 
 Pages are bundled into the frontend; full post bodies are copied to `dist/packages/web-app/c/post/posts__<slug>.mdx.json` and fetched at runtime. Post summaries remain sorted newest-first. The build recreates the generated directory so deleted documents do not remain in the export. MDX uses the shared components supplied by `Page.tsx`, including `Picture`, `Link`, code blocks and remapped headings. The compiler produces function bodies for the React JSX runtime; it does not bundle JavaScript module imports inside MDX.
+
+## Category pages
+
+Add a category definition at `packages/content/categories/<slug>.mdx`, for example `packages/content/categories/typescript.mdx`:
+
+```mdx
+---
+title: TypeScript
+---
+
+Posts and notes about TypeScript.
+
+<CategoryPosts category="typescript" />
+```
+
+The filename determines the route (`/categories/typescript`). Category documents require `title` and support the same optional `renderType: article` or `renderType: paper` as pages. They do not require a post date. The build exports the `Category` type and `allCategories` collection, and bundles category bodies into the frontend like pages.
+
+`CategoryPosts` is available to all MDX documents without an import. Its required `category` prop matches a complete category name in each post's comma-separated `category` field. It renders matching post summaries newest-first, or a short message when there are no matches. Both `typescript` and `general` have category definitions; add a file for each additional category that should have a page.
+
+After editing category MDX, rebuild the content package before starting Vite. The web-app tests run the actual routes and compiled MDX with React's server renderer; run them after building content.
 
 ## Dependency maintenance
 

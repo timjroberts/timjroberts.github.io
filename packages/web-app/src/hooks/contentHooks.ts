@@ -1,6 +1,6 @@
-import { Page, allPages } from "@timjroberts/content";
+import { Page, allPages, allCategories } from "@timjroberts/content";
 import posts from "@timjroberts/content/posts.json";
-import type { Post } from "@timjroberts/content";
+import type { Post, Category } from "@timjroberts/content";
 import { useEffect, useMemo, useState } from "react";
 
 export function usePage(slug: string): Page {
@@ -9,6 +9,21 @@ export function usePage(slug: string): Page {
 	if (!page) throw new Error(`No page could be found with slug '${slug}'.`);
 
 	return page;
+}
+
+export function useCategory(slug: string): Category {
+	const category = allCategories.find(category => category.slug === slug);
+
+	if (!category) throw new Error(`No category could be found with slug '${slug}'.`);
+
+	return category;
+}
+
+export function usePostsByCategory(category: string): PostSummary[] {
+	return useMemo(
+		() => allPosts.filter(post => post.category.includes(category)),
+		[category]
+	);
 }
 
 export function useAsyncPost(slug: string): [ Error | null, Post ] {

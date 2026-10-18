@@ -17,6 +17,7 @@ type Document = {
 };
 
 export type Page = Document & { type: "Page" };
+export type Category = Document & { type: "Category" };
 
 export type Post = Document & {
 	type: "Post";
@@ -31,4 +32,5 @@ export type Post = Document & {
 
 export declare const allPages: Page[];
 export declare const allPosts: Post[];
-export declare const allDocuments: (Page | Post)[];
+export declare const allCategories: Category[];
+export declare const allDocuments: (Page | Post | Category)[];

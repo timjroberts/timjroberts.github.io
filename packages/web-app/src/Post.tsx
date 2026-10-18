@@ -4,7 +4,7 @@ import { useAsyncPost, useCompiledMdx } from "./hooks";
 import { HeaderPanel, TypingDots } from "./components";
 import { getChildrenByTypeDeep } from "react-nanny";
 import Giscus from "@giscus/react";
-import { toHtmlId, Heading, ArticleContent, PaperContent, pageComponents } from "./Page";
+import { toHtmlId, Heading, ArticleContent, PaperContent, pageComponents, mdxComponents } from "./Page";
 
 import "./Page.styles.scss";
 
@@ -16,7 +16,7 @@ export const Post: React.FC = () => {
 	const headings = useMemo(
 		() => asPaper
 					? getChildrenByTypeDeep(
-							Content({}), ["h1", "h2", "h3"])
+							Content({ components: mdxComponents }), ["h1", "h2", "h3"])
 								.map((child: any) => ([
 									child.type,
 									toHtmlId(React.Children.toArray(child.props.children)[0]),

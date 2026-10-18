@@ -6,7 +6,8 @@
 	"scripts": {
 		"build": "tsc && vite build --outDir ../../dist/packages/web-app --emptyOutDir",
 		"postbuild": "mkdir -p ../../dist/packages/web-app/c/post && cp -R ../content/.generated/Post/*.json ../../dist/packages/web-app/c/post && cp -R ../content/posts/*.png ../../dist/packages/web-app/c/post",
-		"serve": "vite"
+		"serve": "vite",
+		"test": "node --test category.test.mjs"
 	},
 	"dependencies": {
 		"@timjroberts/content": "0.0.0",

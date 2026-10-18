@@ -6,6 +6,7 @@ export * from "./cards/post-summary";
 export * from "./cards/hero-card";
 export * from "./category-link";
 export * from "./top-post-categories";
+export * from "./category-posts";
 export * from "./picture";
 export * from "./link";
 export * from "./code";

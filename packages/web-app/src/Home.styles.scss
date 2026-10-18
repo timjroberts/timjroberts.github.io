@@ -15,6 +15,12 @@ $border-color: lightgrey;
   }
 
   .sidebar {
+    position: sticky;
+    top: 3.25rem;
+    align-self: flex-start;
+    box-sizing: border-box;
+    max-height: calc(100dvh - 4.25rem);
+    overflow-y: auto;
     width: auto;
     max-width: 30%;
     padding: 1em;

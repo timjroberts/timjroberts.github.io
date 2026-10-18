@@ -20,6 +20,7 @@ jobs:
       - run: npm ci --include=optional
       - run: npm test --workspace @timjroberts/content
       - run: npm run build
+      - run: npm test --workspace web-app
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "dist/packages/web-app"

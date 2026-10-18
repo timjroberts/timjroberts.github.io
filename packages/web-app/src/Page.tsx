@@ -1,7 +1,8 @@
 import React, { PropsWithChildren, memo, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { usePage, useCompiledMdx } from "./hooks";
-import { HeaderPanel, Picture, Link, Code } from "./components";
+import { HeaderPanel, Picture, Link, Code, CategoryPosts } from "./components";
+import type { Page as PageDocument, Category as CategoryDocument } from "@timjroberts/content";
 import { getChildrenByTypeDeep } from "react-nanny";
 
 import "./Page.styles.scss";
@@ -17,9 +18,14 @@ export const toHtmlId: (source: {toString(): string}) => string = (source) =>
 		.toLowerCase()
 		.replace(/\s/g, '-');
 
-export const pageComponents = {
+export const mdxComponents = {
 	Picture: Picture,
 	Link: Link,
+	CategoryPosts: CategoryPosts
+};
+
+export const pageComponents = {
+	...mdxComponents,
 	pre: props => <div className="code-block" {...props} />,
 	code: (() => {
 		const AdaptedCode = props => {
@@ -117,15 +123,13 @@ export const PaperContent: React.FC<PaperContentProps> = ({ headings, children }
 	);
 }
 
-export const Page: React.FC = () => {
-	const { slug } = useParams();
-	const page = usePage(slug);
+export const DocumentPage: React.FC<{ page: PageDocument | CategoryDocument }> = ({ page }) => {
 	const Content = useCompiledMdx(page.body.code);
 	const asPaper = page.renderType === "paper";
 	const headings = useMemo(
 		() => asPaper
 					? getChildrenByTypeDeep(
-							Content({}), ["h1", "h2", "h3"])
+							Content({ components: mdxComponents }), ["h1", "h2", "h3"])
 								.map((child: any) => ([
 									child.type,
 									toHtmlId(React.Children.toArray(child.props.children)[0]),
@@ -143,3 +147,10 @@ export const Page: React.FC = () => {
 		</main>
 	);
 }
+
+export const Page: React.FC = () => {
+	const { slug } = useParams();
+	const page = usePage(slug);
+
+	return <DocumentPage page={page} />;
+};

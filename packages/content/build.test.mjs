@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { buildContent } from "./build.mjs";
 
@@ -51,6 +52,52 @@ test("removes deleted posts from both payloads and indexes on rebuild", async t 
 	assert.deepEqual(await readdir(join(directory, ".generated", "Post")), ["_index.json"]);
 	assert.deepEqual(JSON.parse(await readFile(join(directory, ".generated", "posts.json"), "utf8")), []);
 	assert.deepEqual(JSON.parse(await readFile(join(directory, ".generated", "Post", "_index.json"), "utf8")), []);
+});
+
+test("builds and exports Category MDX documents alongside pages and posts", async t => {
+	const directory = await fixture(t);
+	await mkdir(join(directory, "categories"));
+	await writeFile(join(directory, "categories", "typescript.mdx"), '---\ntitle: TypeScript\nrenderType: paper\n---\n# Posts\n\n<CategoryPosts category="typescript" />\n');
+	await writeFile(join(directory, "categories", "general.mdx"), "---\ntitle: General\n---\nGeneral posts.\n");
+	const { allCategories } = await buildContent(directory);
+	const category = allCategories.find(category => category.slug === "typescript");
+	assert.equal(category.type, "Category");
+	assert.equal(category.title, "TypeScript");
+	assert.equal(category.url, "/categories/typescript");
+	assert.equal(category.renderType, "paper");
+	assert.equal(allCategories.find(category => category.slug === "general").renderType, "article");
+	assert.ok(category.body.code.length > 0);
+	assert.deepEqual(JSON.parse(await readFile(join(directory, ".generated", "Category", "categories__typescript.mdx.json"), "utf8")), category);
+	assert.deepEqual(JSON.parse(await readFile(join(directory, ".generated", "Category", "_index.json"), "utf8")), allCategories);
+	assert.deepEqual(JSON.parse(await readFile(join(directory, ".generated", "posts.json"), "utf8")), []);
+	const generated = await import(pathToFileURL(join(directory, ".generated", "index.mjs")).href);
+	assert.deepEqual(generated.allCategories, allCategories);
+	assert.deepEqual(generated.allDocuments, allCategories);
+});
+
+test("removes deleted category documents from the generated collection", async t => {
+	const directory = await fixture(t);
+	await mkdir(join(directory, "categories"));
+	const file = join(directory, "categories", "deleted.mdx");
+	await writeFile(file, "---\ntitle: Deleted\n---\nTemporary category.\n");
+	await buildContent(directory);
+	await rm(file);
+	const { allCategories } = await buildContent(directory);
+	assert.deepEqual(allCategories, []);
+	assert.deepEqual(await readdir(join(directory, ".generated", "Category")), ["_index.json"]);
+	assert.deepEqual(JSON.parse(await readFile(join(directory, ".generated", "Category", "_index.json"), "utf8")), []);
+});
+
+test("validates category frontmatter without requiring a post date", async t => {
+	const directory = await fixture(t);
+	await mkdir(join(directory, "categories"));
+	const file = join(directory, "categories", "invalid.mdx");
+	await writeFile(file, "---\nrenderType: paper\n---\nBody\n");
+	await assert.rejects(buildContent(directory), /categories\/invalid.mdx: 'title'/);
+	await writeFile(file, "---\ntitle: Example\nrenderType: invalid\n---\nBody\n");
+	await assert.rejects(buildContent(directory), /categories\/invalid.mdx: 'renderType'/);
+	await writeFile(file, "---\ntitle: Example\n---\nBody\n");
+	assert.equal((await buildContent(directory)).allCategories.length, 1);
 });
 
 for (const [name, source, message] of [

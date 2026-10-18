@@ -9,7 +9,10 @@ import { parse } from "yaml";
 const packageDir = dirname(fileURLToPath(import.meta.url));
 
 async function readDocuments(contentDir, directory, type) {
-	const files = (await readdir(join(contentDir, directory), { recursive: true }))
+	const files = (await readdir(join(contentDir, directory), { recursive: true }).catch(error => {
+		if (type === "Category" && error.code === "ENOENT") return [];
+		throw error;
+	}))
 		.filter(file => file.endsWith(".mdx"))
 		.sort();
 	const slugs = new Set();
@@ -73,9 +76,10 @@ async function readDocuments(contentDir, directory, type) {
 }
 
 export async function buildContent(contentDir = packageDir) {
-	const [allPages, allPosts] = await Promise.all([
+	const [allPages, allPosts, allCategories] = await Promise.all([
 		readDocuments(contentDir, "pages", "Page"),
-		readDocuments(contentDir, "posts", "Post")
+		readDocuments(contentDir, "posts", "Post"),
+		readDocuments(contentDir, "categories", "Category")
 	]);
 	const summaries = allPosts.map(({ body, _id, _raw, ...post }) => ({
 		...post,
@@ -85,24 +89,29 @@ export async function buildContent(contentDir = packageDir) {
 	// Regenerate from source so deleted documents cannot survive in the static export.
 	await rm(outputDir, { recursive: true, force: true });
 	const writeJson = (file, data) => writeFile(join(outputDir, file), `${JSON.stringify(data, null, 2)}\n`);
-	for (const [type, documents] of [["Page", allPages], ["Post", allPosts]]) {
+	for (const [type, directory, documents] of [
+		["Page", "pages", allPages],
+		["Post", "posts", allPosts],
+		["Category", "categories", allCategories]
+	]) {
 		await mkdir(join(outputDir, type), { recursive: true });
 		await writeJson(`${type}/_index.json`, documents);
 		for (const document of documents) {
-			const filename = type === "Post" ? `posts__${document.slug}.mdx.json` : `pages__${document.slug}.mdx.json`;
+			const filename = `${directory}__${document.slug}.mdx.json`;
 			await writeJson(`${type}/${filename}`, document);
 		}
 	}
 	await writeJson("posts.json", summaries);
 	await writeFile(join(outputDir, "index.mjs"), `import allPages from './Page/_index.json' with { type: 'json' };
 import allPosts from './Post/_index.json' with { type: 'json' };
-export { allPages, allPosts };
-export const allDocuments = [...allPages, ...allPosts];
+import allCategories from './Category/_index.json' with { type: 'json' };
+export { allPages, allPosts, allCategories };
+export const allDocuments = [...allPages, ...allPosts, ...allCategories];
 `);
-	return { allPages, allPosts };
+	return { allPages, allPosts, allCategories };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-	const { allPages, allPosts } = await buildContent();
-	console.log(`Generated ${allPages.length} pages and ${allPosts.length} posts.`);
+	const { allPages, allPosts, allCategories } = await buildContent();
+	console.log(`Generated ${allPages.length} pages, ${allPosts.length} posts and ${allCategories.length} categories.`);
 }

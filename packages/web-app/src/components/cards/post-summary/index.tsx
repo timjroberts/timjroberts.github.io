@@ -32,7 +32,7 @@ export const PostSummaryCard: React.FC<PostSummaryCardProps> = ({post}: PostSumm
     </Link>
     {post.hasThumbNail && 
       <div className="thumbnail">
-        <img src={`c/post/${post.slug}.png`} />
+        <img src={`/c/post/${post.slug}.png`} alt="" />
       </div>}
   </div>
 );
