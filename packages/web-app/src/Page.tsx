@@ -20,6 +20,7 @@ export const toHtmlId: (source: {toString(): string}) => string = (source) =>
 export const pageComponents = {
 	Picture: Picture,
 	Link: Link,
+	pre: props => <div className="code-block" {...props} />,
 	code: (() => {
 		const AdaptedCode = props => {
 			return props.className
@@ -74,9 +75,9 @@ export type ArticleContentProps = PropsWithChildren;
 export const ArticleContent: React.FC<ArticleContentProps> = ({ children }: ArticleContentProps) => {
 	return (
 		<div className="page-container container">
-			<div className="content article">
+			<article className="content article">
 				{ children }
-			</div>
+			</article>
 		</div>
 	);
 }
@@ -87,23 +88,31 @@ export type PaperContentProps = PropsWithChildren<{
 }>;
 
 export const PaperContent: React.FC<PaperContentProps> = ({ headings, children }: PaperContentProps) => {
+	const contents = (
+		<ol className="toc-list">
+			{headings.map(([type, target, displayText]) => (
+				<li key={target} className={`toc toc-${type}`}>
+					<a href={`#${target}`}>{displayText}</a>
+				</li>
+			))}
+		</ol>
+	);
+
 	return (
-		<div className="page-container container">
-			<div className="content paper">
+		<div className="page-container container page-container--paper">
+			<aside className="page-sidebar">
+				<nav className="desktop-contents" aria-label="Table of contents">
+					<div className="title">On this page</div>
+					{contents}
+				</nav>
+				<details className="compact-contents">
+					<summary>On this page</summary>
+					<nav aria-label="Table of contents">{contents}</nav>
+				</details>
+			</aside>
+			<article className="content paper">
 				{ children }
-			</div>
-			<div className="page-sidebar">
-				<div className="section">
-					<div className="title">Contents</div>
-					<div>
-						{headings.map(
-							([type, target, displayText]) => 
-								<div key={target} className={`toc toc-${type}`}>
-									<a href={`#${target}`}>{displayText}</a>
-								</div>)}
-					</div>
-				</div>
-			</div>
+			</article>
 		</div>
 	);
 }

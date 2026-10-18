@@ -9,7 +9,7 @@ export type CodeProps = {
 
 export const Code: React.FC<CodeProps> = ({ lang, code }: CodeProps) => {
   return (
-    <SyntaxHighlighter customStyle={{fontSize: "smaller"}} language={lang} style={style}>
+    <SyntaxHighlighter customStyle={{fontSize: "0.85em", lineHeight: 1.65, margin: 0, padding: "1.25rem", background: "#f6f7f8"}} language={lang} style={style}>
       {code}
     </SyntaxHighlighter>
   );
