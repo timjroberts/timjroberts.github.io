@@ -36,7 +36,7 @@ The filename determines the route (`/categories/typescript`). Category documents
 
 `CategoryPosts` is available to all MDX documents without an import. Its required `category` prop matches a complete category name in each post's comma-separated `category` field. It renders matching post summaries newest-first, or a short message when there are no matches. Both `typescript` and `general` have category definitions; add a file for each additional category that should have a page.
 
-After editing category MDX, rebuild the content package before starting Vite. The web-app tests run the actual routes and compiled MDX with React's server renderer; run them after building content.
+After editing category MDX, rebuild the content package before starting Vite. The web-app tests compile dedicated MDX fixtures with the real content builder and render the actual routes with React's server renderer. They do not depend on the wording, headings or posts in the published blog.
 
 ## Dependency maintenance
 
