@@ -1,0 +1,125 @@
+---
+title: The era of Model-Agentic Driven Engineering ("MADE")?
+date: 2026-12-05:09:00
+summary: |
+  AI agents can write code faster than teams can make and share the decisions behind it. What would it take for
+  humans and agents to work from the same understanding of what they're building?
+---
+Agile taught us that user stories are _placeholders for conversations_. In three decades as a software engineer, I've
+seen plenty of tickets that say just enough for the person who wrote them. A team can make that work when someone is
+around to explain what they meant. Give a queue of those tickets to several agents working in parallel and someone has to
+recover the context every time a question comes back, sometimes days after the work started.
+
+I think what's missing is a shared model of the domain that people can maintain and agents can query as they work.
+It would give us somewhere to capture the decisions that come out of those conversations and somewhere to go back to
+when an agent finds a question we haven't answered yet.
+
+A recent tweet from [ThePrimeagen](https://x.com/ThePrimeagen) where he [responded to a tweet](https://x.com/ThePrimeagen/status/2128938921732309390?a=l_gfx6AKJnJybFDncR0&s=20)
+from Steve Yegge on his time building and working with software factories, resonated with me. In his response,
+ThePrimeagen suggests that instead of software factories, we should "be making tools that increase human creativity
+and _preciseness_ and ability to _specify_ exactly what you want". That got me thinking about where in the process
+we make those decisions and how we carry them through to what gets built.
+
+<Picture src="prime.png" alt="'ThePrimeagen' on not building software factories." />
+
+[Tejas Kumar](https://x.com/TejasKumar_), who was also promoting software factories at [AI Engineer Code Summit](https://www.ai.engineer/code/2026)
+recently, has [since written about software factories not quite being ready](https://tej.as/blog/ai-software-factories-were-a-mistake).
+In his post, he talks about AI fatigue and context switching where multiple agents require his input, but he's lost his
+own context by forgetting what they were tasked to work on.
+
+> The agents can write the code. What breaks is everything that has to come back through a person: the questions,
+> the status, the decisions and the trust.
+
+He also makes reference to a quote by Yegge presenting at the same AI Engineer Code Summit, where Yegge says that "the
+more agents I deploy, the more humans I need. Isn't that nice?" Kumar's post is a well versed self reflection on his
+use of software factories, what worked, and what failed, and where they should look to improve.
+
+# AI-centric Engineering Today
+
+Software factories can give us more pace. I think the more interesting question is what people should _own_ as they
+delegate more of the implementation to agents. We've made shifts in abstraction before, from machine code to assembly
+to general-purpose languages like C, and to specialized languages like MATLAB for certain domains. LLMs let us describe
+what we want in natural language and get back code. That makes expressing _intent_ a bigger part of the work.
+
+Suppose an agent picks up a ticket that says "support partial refunds". It finds the refund policy, but the policy
+leaves a question open. Do we refund the original shipping charge when a customer returns just one item? The agent
+can bring that question back with the relevant policy, the effect on billing, and what the support team would have to
+tell the customer. The team decides that shipping is refundable only when the whole order is returned. The decision
+and its rationale go into the shared model, and the agent links the implementation and its tests to that rule.
+
+That's the sort of collaboration I'd like the tooling to support. The agent can spot a decision we still need to make
+and give us the context to make it. The next person or agent working on refunds can see what we decided and why.
+
+# The era of the Model
+
+More recently, significant research has been conducted into how we can more _formalize_ the way in which we capture and
+communicate intent with AI agents. Ontologies can communicate explicit structure, definition, and logical constraints to
+an agent using _language_ that is understood both by human, and artificial intelligence.
+[Frank Coyle](https://x.com/coyle_frankp) is perhaps leading the way on the application of ontologies with AI, and is a
+great resource to learn [why agentic systems need ontologies](https://www.youtube.com/watch?v=Sir59K8ZDPU). To me,
+ontologies can be thought of as more formalized domain models. They are explicit about how domain concepts relate to
+each other, and what constraints should be applied over them.
+
+Formal methods give us another way to specify intent. With [TLA+](https://lamport.azurewebsites.net/tla/tools.html), for example, we can describe how a system changes
+state and use a model checker to check properties of that model. [Lean](https://lean-lang.org/) is a programming language and proof assistant
+that lets us state and prove properties precisely. Both give us ways to check aspects of a design before writing the
+implementation.
+
+Prose has a place in that model. I'd want to read why the team chose a refund policy in the team's own words. I'd also
+want the terms _order_, _return_, and _refund_ to have explicit definitions so people and agents can follow the same
+rule across the system. Where the consequences justify it, we can make a rule precise enough to check mechanically.
+
+Should we look to adopt formal methods and tooling like TLA+ or Lean as part of our next abstraction shift?
+
+Sure, where the benefit is worth the effort. Formal methods were useful before AI, and they're still hard to write
+and maintain. If an agent helps write a specification, we need people who can read it, challenge its assumptions,
+and decide whether it captures the behavior they intended.
+
+# Model Driven Engineering _of Yesteryear_
+
+In the mid-2000s, Model Driven Engineering ("MDE") addressed how explicit knowledge could be captured and
+communicated through the use of abstract models. These models provided a more systematic way of managing complexity,
+improving productivity, maintainability, and flexibility, by elevating the role of models throughout the software
+development lifecycle. Transformations and generators turned those models into artifacts such as general-purpose code.
+
+Since the models fashioned by MDE could be _localized_, which is to say that they could be defined in the domain's own
+vocabulary, you would have thought that MDE based approaches would have become more widespread. They did for a while, but
+keeping the models adaptable and supportive of iterative or incremental development processes, also increased the burden
+of maintaining the transformation and generator pieces, often making them brittle, or just as costly as implementing
+the code they produced.
+
+Generative AI could change that cost. If a model is precise enough, an agent can use it, along with some guidance about
+the implementation, to update the code as the model changes. The work then shifts towards checking that the code still
+agrees with the model. If we change the shipping refund rule, I'd want to see which parts of the implementation depend
+on it and which tests exercise the new policy. The team still owns the rule and reviews the evidence.
+
+We can also introduce as much formality as a particular decision warrants. The rationale for the shipping rule can be a
+paragraph. A rule that cumulative refunds must never exceed the amount paid might warrant a checkable invariant. That
+choice can vary from one part of the same system to another.
+
+I think that bringing together the benefits of MDE, with the benefits of generative AI, would make for a great target
+for this next abstraction shift. However, I also believe that there is a gap in the tooling that we need to get us there.
+
+# The era of Model-Agentic Driven Engineering
+
+Language workbenches help us build and work with custom domain-specific languages. [JetBrains MPS](https://blog.jetbrains.com/mps/2026/07/mps-2026-1-released/) already lets people
+edit models directly, and its Projectional Agent Toolkit lets agents query and edit those models, resolve references,
+and run validation. That gets us part of the way towards the workflow I'm imagining.
+
+<Picture src="tool-scale.png" alt="Model tooling scale, from language workbenches to domain specific modeling tools." />
+
+On the other side of the spectrum, domain-specific tools help us capture models in established languages. IcePanel, for
+example, captures C4 models. Qlerify focuses on Domain Driven Design ("DDD") concepts, and Event Catalog captures
+event-driven concepts. I want to be able to follow a decision across those kinds of models, even when different teams
+maintain them.
+
+What I think we need is tooling that resides somewhere in the middle. A Domain Modeling Workbench where we bring
+together schema (the domain types), grammar (how people express rules in the language), and graph (the model and its
+links). It should be easy to define a small language for a domain and use it alongside another team's language where
+their work overlaps. The refunds team could maintain the policy while the billing and support teams link to the rule
+from their own models.
+
+If we change when shipping is refunded, an agent should be able to follow those links and show which billing paths,
+support guidance, and tests need revisiting. The people making the change should be able to read the rule, see why it
+was written that way, and review the evidence for the new behaviour. That's what I'd want from Model-Agentic Driven
+Engineering. The decisions we make together stay available to the people and agents who have to act on them.
