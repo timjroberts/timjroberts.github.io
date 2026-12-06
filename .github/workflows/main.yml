@@ -4,14 +4,15 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
   build-and-pack:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+    outputs:
+      artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v3
@@ -23,6 +24,16 @@ jobs:
       - run: npm test --workspace web-app
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: "dist/packages/web-app"
-      - uses: actions/deploy-pages@v4
 
+  deploy:
+    needs: build-and-pack
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build-and-pack.outputs.artifact_name }}
